@@ -1,4 +1,4 @@
-# Sign Language Digit Recognition 🤟
+# Sign Language Digit Recognition 
 
 Un système de reconnaissance de chiffres en langue des signes utilisant un réseau de neurones convolutif (CNN) avec TensorFlow/Keras.
 
