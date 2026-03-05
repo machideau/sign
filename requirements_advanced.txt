@@ -1,0 +1,40 @@
+# Advanced LSF Word Recognition Dependencies
+# PyTorch and video processing libraries
+
+# PyTorch (CPU version - use CUDA version if GPU available)
+torch>=2.0.0
+torchvision>=0.15.0
+torchaudio>=2.0.0
+
+# Video processing
+pytorchvideo>=0.1.5
+decord>=0.6.0
+av>=10.0.0
+
+# LSFB dataset
+lsfb-dataset>=0.1.0
+
+# Computer vision (already in requirements.txt but keeping for reference)
+opencv-python>=4.8.0
+pillow>=10.0.0
+
+# Data processing
+pandas>=2.0.0
+numpy>=1.24.0
+
+# Visualization
+matplotlib>=3.7.0
+seaborn>=0.12.0
+
+# Progress bars
+tqdm>=4.65.0
+
+# Web framework (already in requirements.txt)
+flask>=2.3.0
+
+# Model utilities
+scikit-learn>=1.3.0
+scipy>=1.10.0
+
+# Optional: TensorBoard for training visualization
+tensorboard>=2.13.0

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LSF Real-Time Translation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="dark-mode">
+    <div class="app-container">
+        <header>
+            <div class="logo">
+                <span class="icon">🤟</span>
+                <h1>LSF <span>Real-Time</span></h1>
+            </div>
+            <nav>
+                <button id="toggleMode" class="btn-text">Digit Mode (Legacy)</button>
+                <div class="status-badge" id="modelStatus">
+                    <span class="dot"></span> Model Ready
+                </div>
+            </nav>
+        </header>
+
+        <main>
+            <section class="video-section">
+                <div class="video-card">
+                    <div class="video-wrapper">
+                        <video id="webcam" autoplay playsinline></video>
+                        <canvas id="captureCanvas" width="224" height="224" style="display: none;"></canvas>
+                        
+                        <!-- Prediction Overlay -->
+                        <div class="prediction-overlay" id="predictionOverlay">
+                            <div class="current-word" id="currentWord">En attente...</div>
+                            <div class="confidence-bar-wrapper">
+                                <div class="confidence-bar" id="confidenceBar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="controls">
+                        <button id="startBtn" class="btn btn-primary btn-lg">Démarrer LSF</button>
+                        <button id="stopBtn" class="btn btn-danger btn-lg" style="display: none;">Arrêter</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="translation-section">
+                <div class="translation-card">
+                    <div class="card-header">
+                        <h2>Traduction en direct</h2>
+                        <button id="clearBtn" class="btn-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M3 6h18m-2 0v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6m3 0V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="sentence-display" id="sentenceDisplay">
+                        Commencez à signer pour voir la traduction ici...
+                    </div>
+                </div>
+
+                <div class="info-grid">
+                    <div class="info-card">
+                        <h3>Précision</h3>
+                        <div class="val" id="confidenceVal">0%</div>
+                    </div>
+                    <div class="info-card">
+                        <h3>Débit</h3>
+                        <div class="val">~4 pred/s</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Développé avec PyTorch & SlowFast | Sign Language Translation System</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='video_capture.js') }}"></script>
+    <script>
+        const currentWord = document.getElementById('currentWord');
+        const confidenceBar = document.getElementById('confidenceBar');
+        const confidenceVal = document.getElementById('confidenceVal');
+        const sentenceDisplay = document.getElementById('sentenceDisplay');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        
+        let sentence = [];
+        let lastWord = "";
+
+        const handlePrediction = (result) => {
+            const word = result.predicted_sign;
+            const conf = result.confidence;
+
+            // Update UI
+            currentWord.textContent = word;
+            confidenceBar.style.width = `${conf * 100}%`;
+            confidenceVal.textContent = `${Math.round(conf * 100)}%`;
+
+            // Accumulate sentence (simple logic for now)
+            if (conf > 0.7 && word !== "Unknown" && word !== lastWord) {
+                if (sentence.length === 0 || sentenceDisplay.textContent.includes('Commencez')) {
+                    sentenceDisplay.textContent = "";
+                }
+                sentence.push(word);
+                lastWord = word;
+                sentenceDisplay.textContent = sentence.join(" ");
+                
+                // Keep only last 10 words for display
+                if (sentence.length > 10) sentence.shift();
+            }
+        };
+
+        const videoCapture = new VideoCapture('webcam', 'captureCanvas', handlePrediction);
+
+        startBtn.onclick = () => {
+            videoCapture.start();
+            startBtn.style.display = 'none';
+            stopBtn.style.display = 'inline-block';
+        };
+
+        stopBtn.onclick = () => {
+            videoCapture.stop();
+            startBtn.style.display = 'inline-block';
+            stopBtn.style.display = 'none';
+            currentWord.textContent = "Arrêté";
+        };
+
+        clearBtn.onclick = () => {
+            sentence = [];
+            lastWord = "";
+            sentenceDisplay.textContent = "Commencez à signer pour voir la traduction ici...";
+        };
+    </script>
+</body>
+</html>

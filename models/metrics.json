@@ -1,0 +1,7 @@
+{
+  "test_accuracy": 0.10000000149011612,
+  "test_loss": 2.818112373352051,
+  "epochs_trained": 11,
+  "final_train_accuracy": 0.6754507422447205,
+  "final_val_accuracy": 0.106451615691185
+}
